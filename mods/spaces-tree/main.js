@@ -35,9 +35,9 @@ import { tabTerminals, labelled, pill, pillIcon, popupOverlay, popupView } from 
 // the layout's order and names are never changed for them.
 import { splitName, sections, tally, heading, foldKey, loadFolds, saveFolds, toggleFold } from './grouping.js';
 
-// The label pills and their popup, unless the layout declares a `spaces_tree_labels` switch option and it's off
+// The label pills and their popup, unless the layout declares a `spaces_tree_show_labels` switch option and it's off
 // (Settings > Look, "Spaces tree: show labels"). A layout without the option shows them.
-const labelsOn = () => layoutOptions().spaces_tree_labels !== false;
+const labelsOn = () => layoutOptions().spaces_tree_show_labels !== false;
 
 // A program as the agents list draws it (a tinted glyph or a picture), named in its tooltip;
 // one without an icon is its name in small text.
@@ -1058,8 +1058,8 @@ export default class Spaces extends View {
             ),
           )
           // Tab IDs mode: the tab's terminal addresses (machine prefix dropped: the group says it). On when
-          // the layout declares a `spaces_tree_tab_ids` switch option and it's on (Settings > Look, "Spaces tree: show tab IDs").
-          .when(layoutOptions().spaces_tree_tab_ids === true && addresses.length > 0, (el) =>
+          // the layout declares a `spaces_tree_show_tab_ids` switch option and it's on (Settings > Look, "Spaces tree: show tab IDs").
+          .when(layoutOptions().spaces_tree_show_tab_ids === true && addresses.length > 0, (el) =>
             el.child(
               div()
                 .flex_none()

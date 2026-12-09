@@ -36,8 +36,8 @@ This is a modified copy of herdr-app's shipped `spaces` mod, **as of herdr-app v
 
    ```json
    "options": {
-     "spaces_tree_tab_ids": { "kind": "switch", "label": "Spaces tree: show tab IDs", "default": false },
-     "spaces_tree_labels": { "kind": "switch", "label": "Spaces tree: show labels", "default": true }
+     "spaces_tree_show_tab_ids": { "kind": "switch", "label": "Spaces tree: show tab IDs", "default": false },
+     "spaces_tree_show_labels": { "kind": "switch", "label": "Spaces tree: show labels", "default": true }
    }
    ```
 
