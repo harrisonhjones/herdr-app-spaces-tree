@@ -1,0 +1,66 @@
+# herdr-app-spaces-tree
+
+A [herdr-app](https://herdr.dev/) mod that replaces the sidebar's Spaces list with a tree: each space's tabs listed under it, spaces named `group/name` gathered under foldable group headings, and a status dot on every tab.
+
+![Spaces tree in the sidebar](preview.png)
+
+## What it does
+
+- **Tabs under each space**, drawn as a tree (`├─` / `└─`): a status dot colored by the tab's most urgent agent, the programs running in it, its name, and `N▦` when it's split. A chevron folds a space's tabs (a folded space shows one dot per tab instead); the header's chevron folds or unfolds them all.
+- **Name groups:** spaces named `group/name` are gathered under a heading (`▾ work (3)`) and listed by their short name (`work/api` shows as `api`). A heading shows how many of its agents are blocked (`!`), done (`✓`) or working (`◐`), even when folded. Folds are kept across restarts. Grouping is display only; it never renames or reorders your spaces.
+- **"Needs you" badges** on tabs whose agent is blocked, and on a folded space that contains one.
+- **Label pill:** a tab whose terminals carry an `hc label` of their own shows a tag icon; clicking it lists the labels, and clicking one copies its value. On by default; turn it off in **Settings > Look > Spaces tree: show labels** (a layout without the option always shows it).
+- **Tab IDs mode** (optional): each tab row shows its terminals' `hc` addresses (`t2`, `t7`) before its name. Turn it on in **Settings > Look > Spaces tree: show tab IDs** (the layout must declare the option; see Install).
+- Everything else from the shipped Spaces list: one block per machine, colored avatars, repo, branch and ahead/behind where unusual, worktrees under their main checkout, click to switch, right-click for the menu, drag to reorder, and a narrow rail.
+
+## Based on
+
+This is a modified copy of herdr-app's shipped `spaces` mod, **as of herdr-app v0.1.20**: [`defaults/mods/spaces/main.js` at v0.1.20](https://github.com/herdrdev/herdr-app/blob/v0.1.20/defaults/mods/spaces/main.js). It was first copied from v0.1.16, and every change upstream made to that file through v0.1.20 has been merged in. `cloned_from` in `mod.json` records the same version. When a newer herdr-app changes its `spaces` mod, those changes don't reach this copy until it is updated. (v0.1.21 left the `spaces` mod unchanged.)
+
+## Requirements
+
+- [herdr-app](https://herdr.dev/) 0.1.20 or 0.1.21 (tested on both)
+- `git` on each machine, for the repo and branch details
+
+## Install
+
+1. Copy `mods/spaces-tree/` into your herdr-app home (`~/.config/herdr-app/mods/` on Linux and macOS, `%USERPROFILE%\.config\herdr-app\mods\` on Windows).
+
+2. Either copy [`layouts/spaces-tree.json`](layouts/spaces-tree.json) into `~/.config/herdr-app/layouts/` (a small complete layout with this mod, the shipped Agents list and tabs), or use it in your own layout:
+
+   ```sh
+   herdr-app do layout.clone --name main --as my-main
+   ```
+
+   In `~/.config/herdr-app/layouts/my-main.json`, change the `content` of the block with `"id": "spaces"` to `{ "mod": "spaces-tree" }`. Keep the sidebar column's `"id": "sidebar"`: the mod switches to its narrow rail by that column's width. For the Settings > Look switches (Tab IDs mode, and turning the label icon off), add this at the layout's root:
+
+   ```json
+   "options": {
+     "spaces_tree_tab_ids": { "kind": "switch", "label": "Spaces tree: show tab IDs", "default": false },
+     "spaces_tree_labels": { "kind": "switch", "label": "Spaces tree: show labels", "default": true }
+   }
+   ```
+
+3. Switch to the layout and check the mod:
+
+   ```sh
+   herdr-app do layout.switch --name spaces-tree   # or my-main
+   herdr-app check ~/.config/herdr-app/mods/spaces-tree
+   ```
+
+It pairs well with [herdr-app-agents-tree](https://github.com/harrisonhjones/herdr-app-agents-tree), which groups the Agents list the same way.
+
+## How it works
+
+`main.js` is a clone of herdr-app's shipped `spaces` mod. It reads `spaces()`, `machines()`, `panes()`, `agents()` and `terminals()` and redraws when they change. It runs `git` (on the space's machine) for repo and branch details, watching local folders for changes, and `hc machine ls` for machine state. `grouping.js` splits `group/name` space names into sections, and `labels.js` draws the label pill and popup. Folds are kept in the mod's `localStorage`. [RECIPE.md](RECIPE.md) describes it in full.
+
+## Development
+
+```sh
+npm install
+npm run check   # format check, lint, tests
+```
+
+## License
+
+MIT

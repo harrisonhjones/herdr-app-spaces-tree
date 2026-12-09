@@ -1,0 +1,55 @@
+{
+  "id": "root",
+  "type": "row",
+  "title": "Spaces tree",
+  "divider": { "width": 1, "color": "border" },
+  "options": {
+    "spaces_tree_tab_ids": {
+      "kind": "switch",
+      "label": "Spaces tree: show tab IDs",
+      "description": "Show each tab's terminal addresses (t2, t7) before its name in the Spaces tree.",
+      "default": false
+    },
+    "spaces_tree_labels": {
+      "kind": "switch",
+      "label": "Spaces tree: show labels",
+      "description": "Show a tag icon on rows whose terminals have labels; click it to list and copy them.",
+      "default": true
+    }
+  },
+  "children": [
+    {
+      "id": "sidebar",
+      "type": "column",
+      "size": { "px": 268 },
+      "min": 40,
+      "max": 480,
+      "background": "chrome",
+      "divider": { "width": 1, "color": "border" },
+      "children": [
+        { "id": "spaces", "type": "block", "content": { "mod": "spaces-tree" }, "size": { "weight": 1 } },
+        { "id": "agents", "type": "block", "content": { "mod": "agents" }, "size": { "weight": 1 } }
+      ]
+    },
+    {
+      "id": "work",
+      "type": "column",
+      "children": [
+        { "id": "tabs", "type": "block", "size": { "px": 30 }, "content": { "mod": "tabs" } },
+        {
+          "id": "main",
+          "type": "block",
+          "content": {
+            "tab": "active",
+            "pane": {
+              "gap": 6,
+              "radius": 6,
+              "border": { "width": 1, "color": "border" },
+              "focus": { "width": 1, "color": "accent" }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
