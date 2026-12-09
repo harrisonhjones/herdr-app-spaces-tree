@@ -50,6 +50,16 @@ This is a modified copy of herdr-app's shipped `spaces` mod, **as of herdr-app v
 
 It pairs well with [herdr-app-agents-tree](https://github.com/harrisonhjones/herdr-app-agents-tree), which groups the Agents list the same way.
 
+### Which labels earn the tag icon
+
+Herdr labels the terminals it shows itself (`herdr.space`, `herdr.tab`, `herdr.seen`, `where`, …), so those don't earn a row the tag icon; they're still listed, dimmed, when you open it. To choose which labels are left out, give the block an `exclude_labels_globs` prop, a list of globs matched against the whole label key (`*` matches anything, dots included; everything else is literal). This is the default:
+
+```json
+{ "id": "spaces", "type": "block", "content": { "mod": "spaces-tree", "props": { "exclude_labels_globs": ["herdr.*", "where"] } } }
+```
+
+Setting the prop replaces the default, so keep `herdr.*` and `where` in your list unless you want them to count. `[]` leaves nothing out. It's a prop, not a Settings switch, because Herdr's layout options can only be switches and choices.
+
 ## How it works
 
 `main.js` is a clone of herdr-app's shipped `spaces` mod. It reads `spaces()`, `machines()`, `panes()`, `agents()` and `terminals()` and redraws when they change. It runs `git` (on the space's machine) for repo and branch details, watching local folders for changes, and `hc machine ls` for machine state. `grouping.js` splits `group/name` space names into sections, and `labels.js` draws the label pill and popup. Folds are kept in the mod's `localStorage`. [RECIPE.md](RECIPE.md) describes it in full.
