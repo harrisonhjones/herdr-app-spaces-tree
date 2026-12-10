@@ -30,7 +30,7 @@ import {
   closeOverlay,
 } from 'herdr';
 // A "tag" pill on tab rows whose terminals carry labels, and the popup listing them (the same labels.js as agents-tree).
-import { tabTerminals, labelled, pill, pillIcon, popupOverlay, popupView } from './labels.js';
+import { tabTerminals, labelled, pill, pillIcon, popupOverlay, popupView, globsFrom, quietFor } from './labels.js';
 // Name-prefix groups (`group/name`). Display only:
 // the layout's order and names are never changed for them.
 import { splitName, sections, tally, heading, foldKey, loadFolds, saveFolds, toggleFold } from './grouping.js';
@@ -38,6 +38,11 @@ import { splitName, sections, tally, heading, foldKey, loadFolds, saveFolds, tog
 // The label pills and their popup, unless the layout declares a `spaces_tree_show_labels` switch option and it's off
 // (Settings > Look, "Spaces tree: show labels"). A layout without the option shows them.
 const labelsOn = () => layoutOptions().spaces_tree_show_labels !== false;
+
+// Labels that never earn a pill (listed dimmed in the popup): the block prop `exclude_labels_globs`
+// (`"content": { "mod": "spaces-tree", "props": { "exclude_labels_globs": ["herdr.*"] } }`), else Herdr's own
+// (labels.js DEFAULT_EXCLUDE_GLOBS: `herdr.*`, `where` and `ctx.percent`).
+const excludeGlobs = () => globsFrom(props()?.exclude_labels_globs);
 
 // A program as the agents list draws it (a tinted glyph or a picture), named in its tooltip;
 // one without an icon is its name in small text.
@@ -467,7 +472,9 @@ export default class Spaces extends View {
     // Each space draws as its row, then (unfolded) its tab rows.
     // Every terminal by address, read once, for the tab rows' label pills.
     const terms = collapsed || !labelsOn() ? null : new Map(terminals().map((x) => [x.address, x]));
-    const drawOne = (r) => (collapsed ? [this.compact(r, t)] : [this.row(r, t), ...this.tabRows(r, t, ps, terms)]);
+    const globs = terms ? excludeGlobs() : [];
+    const labels = terms && { terms, globs, quiet: quietFor(globs) };
+    const drawOne = (r) => (collapsed ? [this.compact(r, t)] : [this.row(r, t), ...this.tabRows(r, t, ps, labels)]);
     // Each space's agents' states, for the group headings' counts.
     const states = new Map();
     for (const a of agents()) {
@@ -981,7 +988,7 @@ export default class Spaces extends View {
   // The space's tabs, one row each, under it ("├─" / "└─"), unless folded.
   // Each: a status dot (as tabDots), its name ("Tab 2" when unnamed), and what runs in it.
   // Click shows it; right-click opens the tab menu (rename, close, ...).
-  tabRows({ w, tree, inGroup }, t, ps, terms) {
+  tabRows({ w, tree, inGroup }, t, ps, labels) {
     if (this.tabsFolded.has(w.id)) return [];
     const tabs = w.tabs ?? [];
     return tabs.map((tab, n) => {
@@ -997,13 +1004,13 @@ export default class Spaces extends View {
         ).values(),
       ];
       const label = tab.named ? tab.name : `Tab ${tab.index}`;
-      // The tab's terminals that carry a label of their own (not herdr.*): a "tag" pill after the name.
+      // The tab's terminals that carry a label of their own (not an excluded one): a "tag" pill after the name.
       const addresses = tabTerminals(tab.id, ps);
       const pid = `label-pill-${tab.id}`;
       const tag =
-        terms &&
-        pill(pid, labelled(addresses, terms), t, { div, svg, icon: pillIcon('spaces-tree') }, () =>
-          openOverlay(popupOverlay('spaces-tree', label, addresses)),
+        labels &&
+        pill(pid, labelled(addresses, labels.terms, labels.quiet), t, { div, svg, icon: pillIcon('spaces-tree') }, () =>
+          openOverlay(popupOverlay('spaces-tree', label, addresses, labels.globs)),
         );
       return (
         h_flex()
