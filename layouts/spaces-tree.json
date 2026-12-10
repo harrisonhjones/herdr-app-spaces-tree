@@ -4,13 +4,13 @@
   "title": "Spaces tree",
   "divider": { "width": 1, "color": "border" },
   "options": {
-    "spaces_tree_tab_ids": {
+    "spaces_tree_show_tab_ids": {
       "kind": "switch",
       "label": "Spaces tree: show tab IDs",
       "description": "Show each tab's terminal addresses (t2, t7) before its name in the Spaces tree.",
       "default": false
     },
-    "spaces_tree_labels": {
+    "spaces_tree_show_labels": {
       "kind": "switch",
       "label": "Spaces tree: show labels",
       "description": "Show a tag icon on rows whose terminals have labels; click it to list and copy them.",
