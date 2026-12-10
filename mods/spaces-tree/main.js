@@ -41,7 +41,7 @@ const labelsOn = () => layoutOptions().spaces_tree_show_labels !== false;
 
 // Labels that never earn a pill (listed dimmed in the popup): the block prop `exclude_labels_globs`
 // (`"content": { "mod": "spaces-tree", "props": { "exclude_labels_globs": ["herdr.*"] } }`), else Herdr's own
-// (labels.js DEFAULT_EXCLUDE_GLOBS: `herdr.*` and `where`).
+// (labels.js DEFAULT_EXCLUDE_GLOBS: `herdr.*`, `where` and `ctx.percent`).
 const excludeGlobs = () => globsFrom(props()?.exclude_labels_globs);
 
 // A program as the agents list draws it (a tinted glyph or a picture), named in its tooltip;

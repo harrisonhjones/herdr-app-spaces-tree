@@ -1,5 +1,5 @@
 // Terminal labels (`hc label`) in the sidebars. An agent row or a tab row whose terminal has a label of
-// its own (not a quiet one: by default Herdr's `herdr.*` and `where`) gets a small tag-icon pill; clicking it opens a
+// its own (not a quiet one: by default Herdr's `herdr.*` and `where`, and `ctx.percent`) gets a small tag-icon pill; clicking it opens a
 // popup listing every label of that row's terminals, the quiet ones too (dimmed, last). Clicking a label in the popup copies its value.
 // Pure: no herdr or gpui import (the builders are handed the elements they draw with), so Node tests load it.
 
@@ -14,8 +14,9 @@ const LIST_MAX_H = 400;
 // Quiet labels are listed in the popup (dimmed, last) but never earn a pill. Which ones: the block prop
 // `exclude_labels_globs`, a list of globs matched against the whole key, where `*` is any run of characters
 // (dots included) and everything else is literal. By default the labels Herdr sets on the terminals it shows:
-// `herdr.*`, and `where` ("space / tab", set when Herdr adopts one).
-export const DEFAULT_EXCLUDE_GLOBS = ['herdr.*', 'where'];
+// `herdr.*`, and `where` ("space / tab", set when Herdr adopts one); and `ctx.percent`, the context-window use that
+// agents-tree shows on the agent's row (set by its examples/claude-statusline.mjs).
+export const DEFAULT_EXCLUDE_GLOBS = ['herdr.*', 'where', 'ctx.percent'];
 
 /** The globs to use from a prop value: an array's nonempty strings, a single string, else `fallback`. */
 export function globsFrom(value, fallback = DEFAULT_EXCLUDE_GLOBS) {

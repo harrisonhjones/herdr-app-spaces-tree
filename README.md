@@ -55,8 +55,10 @@ It pairs well with [herdr-app-agents-tree](https://github.com/harrisonhjones/her
 Herdr labels the terminals it shows itself (`herdr.space`, `herdr.tab`, `herdr.seen`, `where`, …), so those don't earn a row the tag icon; they're still listed, dimmed, when you open it. To choose which labels are left out, give the block an `exclude_labels_globs` prop, a list of globs matched against the whole label key (`*` matches anything, dots included; everything else is literal). This is the default:
 
 ```json
-{ "id": "spaces", "type": "block", "content": { "mod": "spaces-tree", "props": { "exclude_labels_globs": ["herdr.*", "where"] } } }
+{ "id": "spaces", "type": "block", "content": { "mod": "spaces-tree", "props": { "exclude_labels_globs": ["herdr.*", "where", "ctx.percent"] } } }
 ```
+
+`ctx.percent` is left out because it is the context-window use [herdr-app-agents-tree](https://github.com/harrisonhjones/herdr-app-agents-tree) shows on the agent's row, not a label of your own.
 
 Setting the prop replaces the default, so keep `herdr.*` and `where` in your list unless you want them to count. `[]` leaves nothing out. It's a prop, not a Settings switch, because Herdr's layout options can only be switches and choices.
 

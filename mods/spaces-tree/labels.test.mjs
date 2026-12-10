@@ -53,14 +53,15 @@ test('globRegExp: * is any run of characters, dots included; everything else is 
 });
 
 test('globsFrom: an array of nonempty strings, a single string, else the fallback', () => {
-  assert.deepEqual(DEFAULT_EXCLUDE_GLOBS, ['herdr.*', 'where']);
+  assert.deepEqual(DEFAULT_EXCLUDE_GLOBS, ['herdr.*', 'where', 'ctx.percent']);
   assert.deepEqual(globsFrom(['herdr.*', 'ctx.*']), ['herdr.*', 'ctx.*']);
   assert.deepEqual(globsFrom(['a', '', 3, null, 'b']), ['a', 'b']);
   assert.deepEqual(globsFrom('herdr.*'), ['herdr.*']);
   // An empty list (or empty string) excludes nothing: every label earns a pill.
   assert.deepEqual(globsFrom([]), []);
   assert.deepEqual(globsFrom(''), []);
-  for (const v of [undefined, null, 3, true, { a: 1 }]) assert.deepEqual(globsFrom(v), ['herdr.*', 'where']);
+  for (const v of [undefined, null, 3, true, { a: 1 }])
+    assert.deepEqual(globsFrom(v), ['herdr.*', 'where', 'ctx.percent']);
   assert.deepEqual(globsFrom(undefined, ['x']), ['x']);
   // The fallback is copied, not shared.
   assert.notEqual(globsFrom(undefined), DEFAULT_EXCLUDE_GLOBS);
@@ -151,7 +152,9 @@ test('labelled: only terminals with an own label, deduplicated, in order', () =>
 
 test('ownCount and labelled follow a custom quiet test', () => {
   const labels = { 'herdr.space': 's', where: 'w', issue: 'i', 'ctx.percent': '40' };
-  assert.equal(ownCount(labels), 2);
+  // The default leaves out ctx.percent too.
+  assert.equal(ownCount(labels), 1);
+  assert.equal(ownCount(labels, quietFor(['herdr.*', 'where'])), 2);
   assert.equal(ownCount(labels, quietFor(['herdr.*', 'where', 'ctx.*'])), 1);
   assert.equal(ownCount(labels, quietFor(['herdr.*'])), 3);
   assert.equal(ownCount(labels, quietFor([])), 4);
@@ -179,7 +182,9 @@ test('popupOverlay: a popup of the mod itself, with the addresses and exclude gl
     kind: 'popup',
     width: 380,
     height: 460,
-    props: { labelsPopup: { title: 'Fix login', terminals: ['t1', 't2'], exclude: ['herdr.*', 'where'] } },
+    props: {
+      labelsPopup: { title: 'Fix login', terminals: ['t1', 't2'], exclude: ['herdr.*', 'where', 'ctx.percent'] },
+    },
   });
   const globs = ['herdr.*'];
   const custom = popupOverlay('spaces-tree', 'x', ['t1'], globs);
