@@ -30,14 +30,19 @@ import {
   closeOverlay,
 } from 'herdr';
 // A "tag" pill on tab rows whose terminals carry labels, and the popup listing them (the same labels.js as agents-tree).
+// Switches set by a layout option or a block prop.
+import { setting } from './setting.js';
 import { tabTerminals, labelled, pill, pillIcon, popupOverlay, popupView, globsFrom, quietFor } from './labels.js';
 // Name-prefix groups (`group/name`). Display only:
 // the layout's order and names are never changed for them.
 import { splitName, sections, tally, heading, foldKey, loadFolds, saveFolds, toggleFold } from './grouping.js';
 
-// The label pills and their popup, unless the layout declares a `spaces_tree_show_labels` switch option and it's off
-// (Settings > Look, "Spaces tree: show labels"). A layout without the option shows them.
-const labelsOn = () => layoutOptions().spaces_tree_show_labels !== false;
+// The label pills and their popup: the layout option `spaces_tree_show_labels` when the layout declares it
+// (Settings > Look, "Spaces tree: show labels"), else the block prop `show_labels`, else on.
+const labelsOn = () => setting(layoutOptions().spaces_tree_show_labels, props()?.show_labels, true);
+// Tab IDs mode: the layout option `spaces_tree_show_tab_ids` when declared (Settings > Look, "Spaces tree: show tab
+// IDs"), else the block prop `show_tab_ids`, else off.
+const tabIdsOn = () => setting(layoutOptions().spaces_tree_show_tab_ids, props()?.show_tab_ids, false);
 
 // Labels that never earn a pill (listed dimmed in the popup): the block prop `exclude_labels_globs`
 // (`"content": { "mod": "spaces-tree", "props": { "exclude_labels_globs": ["herdr.*"] } }`), else Herdr's own
@@ -474,7 +479,9 @@ export default class Spaces extends View {
     const terms = collapsed || !labelsOn() ? null : new Map(terminals().map((x) => [x.address, x]));
     const globs = terms ? excludeGlobs() : [];
     const labels = terms && { terms, globs, quiet: quietFor(globs) };
-    const drawOne = (r) => (collapsed ? [this.compact(r, t)] : [this.row(r, t), ...this.tabRows(r, t, ps, labels)]);
+    const tabIds = tabIdsOn();
+    const drawOne = (r) =>
+      collapsed ? [this.compact(r, t)] : [this.row(r, t), ...this.tabRows(r, t, ps, labels, tabIds)];
     // Each space's agents' states, for the group headings' counts.
     const states = new Map();
     for (const a of agents()) {
@@ -988,7 +995,7 @@ export default class Spaces extends View {
   // The space's tabs, one row each, under it ("├─" / "└─"), unless folded.
   // Each: a status dot (as tabDots), its name ("Tab 2" when unnamed), and what runs in it.
   // Click shows it; right-click opens the tab menu (rename, close, ...).
-  tabRows({ w, tree, inGroup }, t, ps, labels) {
+  tabRows({ w, tree, inGroup }, t, ps, labels, tabIds) {
     if (this.tabsFolded.has(w.id)) return [];
     const tabs = w.tabs ?? [];
     return tabs.map((tab, n) => {
@@ -1064,9 +1071,8 @@ export default class Spaces extends View {
                 .children(progs.slice(0, 3).map((p) => programMark(p, t, tab.id))),
             ),
           )
-          // Tab IDs mode: the tab's terminal addresses (machine prefix dropped: the group says it). On when
-          // the layout declares a `spaces_tree_show_tab_ids` switch option and it's on (Settings > Look, "Spaces tree: show tab IDs").
-          .when(layoutOptions().spaces_tree_show_tab_ids === true && addresses.length > 0, (el) =>
+          // Tab IDs mode (tabIdsOn): the tab's terminal addresses (machine prefix dropped: the group says it).
+          .when(tabIds && addresses.length > 0, (el) =>
             el.child(
               div()
                 .flex_none()

@@ -9,8 +9,8 @@ A [herdr-app](https://herdr.dev/) mod that replaces the sidebar's Spaces list wi
 - **Tabs under each space**, drawn as a tree (`├─` / `└─`): a status dot colored by the tab's most urgent agent, the programs running in it, its name, and `N▦` when it's split. A chevron folds a space's tabs (a folded space shows one dot per tab instead); the header's chevron folds or unfolds them all.
 - **Name groups:** spaces named `group/name` are gathered under a heading (`▾ work (3)`) and listed by their short name (`work/api` shows as `api`). A heading shows how many of its agents are blocked (`!`), done (`✓`) or working (`◐`), even when folded. Folds are kept across restarts. Grouping is display only; it never renames or reorders your spaces.
 - **"Needs you" badges** on tabs whose agent is blocked, and on a folded space that contains one.
-- **Label pill:** a tab whose terminals carry an `hc label` of their own shows a tag icon; clicking it lists the labels, and clicking one copies its value. On by default; turn it off in **Settings > Look > Spaces tree: show labels** (a layout without the option always shows it).
-- **Tab IDs mode** (optional): each tab row shows its terminals' `hc` addresses (`t2`, `t7`) before its name. Turn it on in **Settings > Look > Spaces tree: show tab IDs** (the layout must declare the option; see Install).
+- **Label pill:** a tab whose terminals carry an `hc label` of their own shows a tag icon; clicking it lists the labels, and clicking one copies its value. On by default; turn it off in **Settings > Look > Spaces tree: show labels**, or fix it in the layout with the block prop `show_labels` (see Install).
+- **Tab IDs mode** (optional): each tab row shows its terminals' `hc` addresses (`t2`, `t7`) before its name. Turn it on in **Settings > Look > Spaces tree: show tab IDs** (when the layout declares the option), or fix it in the layout with the block prop `show_tab_ids` (see Install).
 - Everything else from the shipped Spaces list: one block per machine, colored avatars, repo, branch and ahead/behind where unusual, worktrees under their main checkout, click to switch, right-click for the menu, drag to reorder, and a narrow rail.
 
 ## Based on
@@ -40,6 +40,8 @@ This is a modified copy of herdr-app's shipped `spaces` mod, **as of herdr-app v
      "spaces_tree_show_labels": { "kind": "switch", "label": "Spaces tree: show labels", "default": true }
    }
    ```
+
+   Or, without Settings switches, fix them in the block's props: `"content": { "mod": "spaces-tree", "props": { "show_tab_ids": true, "show_labels": false } }`. When the layout declares an option, the option wins over its prop.
 
 3. Switch to the layout and check the mod:
 
