@@ -24,9 +24,21 @@ This is a modified copy of herdr-app's shipped `spaces` mod, **as of herdr-app v
 
 ## Install
 
-1. Copy `mods/spaces-tree/` into your herdr-app home (`~/.config/herdr-app/mods/` on Linux and macOS, `%USERPROFILE%\.config\herdr-app\mods\` on Windows).
+1. Download `spaces-tree.zip` from the [latest release](https://github.com/harrisonhjones/herdr-app-spaces-tree/releases/latest) and unzip it into your herdr-app home (`~/.config/herdr-app/` on Linux and macOS, `%USERPROFILE%\.config\herdr-app\` on Windows). It holds `mods/spaces-tree/` and the example layout `layouts/spaces-tree.json`:
 
-2. Either copy [`layouts/spaces-tree.json`](layouts/spaces-tree.json) into `~/.config/herdr-app/layouts/` (a small complete layout with this mod, the shipped Agents list and tabs), or use it in your own layout:
+   ```sh
+   curl -fLO https://github.com/harrisonhjones/herdr-app-spaces-tree/releases/latest/download/spaces-tree.zip
+   unzip -o spaces-tree.zip -d ~/.config/herdr-app
+   ```
+
+   ```powershell
+   Invoke-WebRequest https://github.com/harrisonhjones/herdr-app-spaces-tree/releases/latest/download/spaces-tree.zip -OutFile spaces-tree.zip
+   Expand-Archive spaces-tree.zip "$HOME\.config\herdr-app" -Force
+   ```
+
+   The release's `checksums.txt` has the zip's SHA-256. To update, delete `mods/spaces-tree/` and unzip the new release. Unzipping also replaces `layouts/spaces-tree.json`, so make your changes in a layout of your own.
+
+2. Either switch to the example layout `spaces-tree` (a small complete layout with this mod, the shipped Agents list and tabs), or use the mod in your own layout:
 
    ```sh
    herdr-app do layout.clone --name main --as my-main
@@ -74,6 +86,8 @@ Setting the prop replaces the default, so keep `herdr.*` and `where` in your lis
 npm install
 npm run check   # format check, lint, tests
 ```
+
+Every push to `main` cuts a release (`.github/workflows/on-push-to-main.yml`) once CI passes: the next version comes from the Conventional Commit messages since the last tag (`feat` minor, `!` or `BREAKING CHANGE` major, anything else patch). Pushing a `vX.Y.Z` tag releases that exact version; the first release, v0.1.0, comes from such a tag, and until it exists pushes to `main` release nothing.
 
 ## License
 
