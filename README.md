@@ -6,7 +6,7 @@ A [herdr-app](https://herdr.dev/) mod that replaces the sidebar's Spaces list wi
 
 ## What it does
 
-- **Tabs under each space**, drawn as a tree (`├─` / `└─`): a status dot colored by the tab's most urgent agent, the programs running in it, its name, and `N▦` when it's split. A chevron folds a space's tabs (a folded space shows one dot per tab instead); the header's chevron folds or unfolds them all.
+- **Tabs under each space**, drawn as a tree (`├─` / `└─`): a status dot colored by the tab's most urgent agent, the programs running in it, its name, and `N▦` when it's split. A tab you haven't named shows its agent's title (for example the Claude Code session's name), as agents-tree does, and falls back to "Tab N". A chevron folds a space's tabs (a folded space shows one dot per tab instead); the header's chevron folds or unfolds them all.
 - **Name groups:** spaces named `group/name` are gathered under a heading (`▾ work (3)`) and listed by their short name (`work/api` shows as `api`). A heading shows how many of its agents are blocked (`!`), done (`✓`) or working (`◐`), even when folded. Folds are kept across restarts. Grouping is display only; it never renames or reorders your spaces.
 - **"Needs you" badges** on tabs whose agent is blocked, and on a folded space that contains one.
 - **Label pill:** a tab whose terminals carry an `hc label` of their own shows a tag icon; clicking it lists the labels, and clicking one copies its value. On by default; turn it off in **Settings > Look > Spaces tree: show labels**, or fix it in the layout with the block prop `show_labels` (see Install).
