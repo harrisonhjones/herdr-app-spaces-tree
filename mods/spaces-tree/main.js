@@ -32,6 +32,7 @@ import {
 // A "tag" pill on tab rows whose terminals carry labels, and the popup listing them (the same labels.js as agents-tree).
 // Switches set by a layout option or a block prop.
 import { setting } from './setting.js';
+import { leadPanes, reportedTitles, tabLabel } from './tabname.js';
 import { tabTerminals, labelled, pill, pillIcon, popupOverlay, popupView, globsFrom, quietFor } from './labels.js';
 // Name-prefix groups (`group/name`). Display only:
 // the layout's order and names are never changed for them.
@@ -474,14 +475,18 @@ export default class Spaces extends View {
   grouped(t, collapsed) {
     const rows = this.ordered();
     const ps = panes();
+    // Every terminal, read once (each read copies the list), for the tab rows' names and label pills.
+    const all = collapsed ? null : terminals();
+    // Each tab's lead pane and what each agent reports as its title, for the tab rows' names.
+    const names = all && { leads: leadPanes(ps), reported: reportedTitles(all) };
     // Each space draws as its row, then (unfolded) its tab rows.
-    // Every terminal by address, read once, for the tab rows' label pills.
-    const terms = collapsed || !labelsOn() ? null : new Map(terminals().map((x) => [x.address, x]));
+    // Every terminal by address, for the tab rows' label pills.
+    const terms = all && labelsOn() ? new Map(all.map((x) => [x.address, x])) : null;
     const globs = terms ? excludeGlobs() : [];
     const labels = terms && { terms, globs, quiet: quietFor(globs) };
     const tabIds = tabIdsOn();
     const drawOne = (r) =>
-      collapsed ? [this.compact(r, t)] : [this.row(r, t), ...this.tabRows(r, t, ps, labels, tabIds)];
+      collapsed ? [this.compact(r, t)] : [this.row(r, t), ...this.tabRows(r, t, ps, names, labels, tabIds)];
     // Each space's agents' states, for the group headings' counts.
     const states = new Map();
     for (const a of agents()) {
@@ -993,9 +998,9 @@ export default class Spaces extends View {
   }
 
   // The space's tabs, one row each, under it ("├─" / "└─"), unless folded.
-  // Each: a status dot (as tabDots), its name ("Tab 2" when unnamed), and what runs in it.
+  // Each: a status dot (as tabDots), its name (when unnamed, its agent's title, else "Tab 2"), and what runs in it.
   // Click shows it; right-click opens the tab menu (rename, close, ...).
-  tabRows({ w, tree, inGroup }, t, ps, labels, tabIds) {
+  tabRows({ w, tree, inGroup }, t, ps, names, labels, tabIds) {
     if (this.tabsFolded.has(w.id)) return [];
     const tabs = w.tabs ?? [];
     return tabs.map((tab, n) => {
@@ -1010,7 +1015,8 @@ export default class Spaces extends View {
             .map((p) => [p.program.key ?? p.program.name, p.program]),
         ).values(),
       ];
-      const label = tab.named ? tab.name : `Tab ${tab.index}`;
+      const lead = names.leads.get(tab.id);
+      const label = tabLabel(tab, lead, names.reported.get(lead?.terminal));
       // The tab's terminals that carry a label of their own (not an excluded one): a "tag" pill after the name.
       const addresses = tabTerminals(tab.id, ps);
       const pid = `label-pill-${tab.id}`;
