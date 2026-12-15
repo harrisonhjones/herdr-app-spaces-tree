@@ -1,4 +1,4 @@
-// A tab row's name, as agents-tree picks it: the name someone gave the tab, else the title its
+// A tab row's name: the name someone gave the tab, else the title its
 // lead agent reports ("budget", a Hermes session's title), else "Tab N". Pure, so Node tests load it.
 
 // Drops what an agent puts before its title: a status glyph or spinner and the separator
